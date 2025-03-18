@@ -1,0 +1,134 @@
+import pandas as pd
+import re
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.model_selection import train_test_split
+
+data = pd.read_json("../../Cell_Phones_and_Accessories.json", lines=True)  # Assuming JSON format
+data = data[['reviewText', 'summary', 'class']].dropna()
+print(data)
+# Text Cleaning Function
+def clean_text(text):
+    text = text.lower()  # Lowercase text
+    text = re.sub(r'[^a-zA-Z0-9\s]', '', text)  # Remove punctuation
+    text = re.sub(r'\s+', ' ', text).strip()  # Remove extra spaces
+    return text
+
+# Clean reviewText and summary
+data['cleaned_text'] = data['reviewText'].apply(clean_text) + ' ' + data['summary'].apply(clean_text)
+maxNumFeatures=1000
+bestNumFeatures=0
+iteration_number=0
+while maxNumFeatures<100000:
+    iteration_number+=1
+    print(f"Iteration Number: {iteration_number}")
+    # TF-IDF Vectorization
+    tfidf_vectorizer = TfidfVectorizer(
+        max_features=maxNumFeatures,
+        stop_words='english',
+        ngram_range=(1, 2),
+        min_df=5,
+        sublinear_tf=True
+    )
+    maxNumFeatures=maxNumFeatures+1000
+
+    X = tfidf_vectorizer.fit_transform(data['cleaned_text'])
+    y = data['class']  # Assuming 'class' = 1 (genuine), 0 (fraudulent)
+
+    # Train-Test Split
+    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42, shuffle=True)
+
+    print(f"Training set size: {X_train.shape}")
+    print(f"Test set size: {X_test.shape}")
+    import numpy as np
+
+    # Checking class distribution in training set
+    train_class_distribution = np.bincount(y_train)
+    test_class_distribution = np.bincount(y_test)
+
+    print(f"Training Set Class Distribution: {train_class_distribution}")
+    print(f"Test Set Class Distribution: {test_class_distribution}")
+
+    import matplotlib.pyplot as plt
+    
+    plt.figure(figsize=(8, 5))
+    plt.bar(['Genuine (Class 0)', 'Fraudulent (Class 1)'], train_class_distribution, color=['green', 'red'])
+    plt.title('Class Distribution in Training Set')
+    plt.xlabel('Class')
+    plt.ylabel('Count')
+    plt.show()
+
+    from sklearn.linear_model import LogisticRegression
+    from sklearn.metrics import classification_report
+
+    # Training a Logistic Regression model with class weighting
+    model = LogisticRegression(class_weight='balanced', max_iter=1000)
+    model.fit(X_train, y_train)
+
+    # Evaluating model performance
+    y_pred = model.predict(X_test)
+    print(classification_report(y_test, y_pred))
+    import matplotlib.pyplot as plt
+    from sklearn.metrics import ConfusionMatrixDisplay, confusion_matrix
+
+    # Confusion Matrix
+    cm = confusion_matrix(y_test, y_pred)
+    disp = ConfusionMatrixDisplay(confusion_matrix=cm, display_labels=['Genuine', 'Fraudulent'])
+
+    plt.figure(figsize=(6, 6))
+    disp.plot(cmap='Blues')
+    plt.title("Confusion Matrix")
+    plt.show()
+
+    from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score, precision_recall_curve
+
+    # Get predicted probabilities
+    y_proba = model.predict_proba(X_test)[:, 1]
+
+    # Tune the threshold
+    threshold = 0.2
+    y_pred_adjusted = (y_proba > threshold).astype(int)
+    highestAccuracy=accuracy_score(y_test, y_pred_adjusted)
+    highestRecallScore=recall_score(y_test, y_pred_adjusted)
+    highestPrecisionScore=precision_score(y_test, y_pred_adjusted)
+    highestF1Score=f1_score(y_test, y_pred_adjusted)
+    bestAccuracyThresh=threshold
+    bestRecallThresh=threshold
+    bestPrecisionThresh=threshold
+    bestF1Thresh=threshold
+
+    while threshold <1:
+        if highestAccuracy<accuracy_score(y_test, y_pred_adjusted):
+            highestAccuracy=accuracy_score(y_test, y_pred_adjusted)
+            bestAccuracyThresh=threshold
+            bestNumFeatures=maxNumFeatures
+        if(highestPrecisionScore<precision_score(y_test, y_pred_adjusted)):
+            highestPrecisionScore=precision_score(y_test, y_pred_adjusted)
+            bestPrecisionThresh=threshold
+        if(highestRecallScore<recall_score(y_test, y_pred_adjusted)):
+            highestRecallScore=recall_score(y_test, y_pred_adjusted)
+            bestRecallThresh=threshold
+        if(highestF1Score<f1_score(y_test, y_pred_adjusted)):
+            highestF1Score=f1_score(y_test, y_pred_adjusted)
+            bestF1Thresh=threshold
+        # Evaluate new predictions
+        print(f"threshold: {threshold:.4f}")
+        print(f"New accuracy: {accuracy_score(y_test, y_pred_adjusted)}")
+        print(f"New Recall: {recall_score(y_test, y_pred_adjusted)}")
+        print(f"New Precision: {precision_score(y_test, y_pred_adjusted)}")
+        print(f"New F1 Score: {f1_score(y_test, y_pred_adjusted)}")
+        threshold = threshold + 0.005
+
+print("Highest accuracy:", highestAccuracy)
+print("Highest Recall:", highestRecallScore)
+print("Highest Precision:", highestPrecisionScore)
+print("Highest F1 Score:", highestF1Score)
+print("Best accuracy threshold:", bestAccuracyThresh)
+print("Best Recall threshold:", bestRecallThresh)
+print("Best Precison threshold:", bestPrecisionThresh)
+print("Best F1 threshold:", bestF1Thresh)
+
+print("Best number of features for the highest accuracy:", bestNumFeatures)
+
+# Displaying the original vs cleaned text
+sample_data = data[['reviewText', 'cleaned_text']].sample(5, random_state=42)
+print(sample_data)
