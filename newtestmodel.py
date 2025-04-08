@@ -75,7 +75,7 @@ ensemble_model = VotingClassifier(
     n_jobs=-1
 )
 
-ensemble_model.fit(X_train, y_train,n_jobs=-1)
+ensemble_model.fit(X_train, y_train)
 print("ensemble model created and fitted", flush=True)
 skf = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
 rf_cv_scores = cross_val_score(rf_model, X_train, y_train, cv=skf, scoring='f1', n_jobs=-1)
