@@ -21,8 +21,9 @@ print("Imported matplotlib", flush=True)
 
 print("Imported everything.", flush=True)
 data = pd.read_json("Cell_Phones_and_Accessories.json", lines=True)
+print("data json read. ", flush=True)
 data = data[['reviewText', 'summary', 'class']].dropna()
-print("Data head\n", data.head())
+print("Data head\n", data.head(), flush=True)
 
 def clean_text(text):
     text = text.lower()
@@ -31,7 +32,7 @@ def clean_text(text):
     return text
 
 data['cleaned_text'] = data['reviewText'].apply(clean_text) + ' ' + data['summary'].apply(clean_text)
-
+print("data cleaned", flush=True)
 data['num_words'] = data['reviewText'].apply(lambda x: len(x.split()))
 data['num_sentences'] = data['reviewText'].apply(lambda x: len(x.split('.')))
 data['sentiment'] = data['reviewText'].apply(lambda x: TextBlob(x).sentiment.polarity)
@@ -45,42 +46,45 @@ tfidf_vectorizer = TfidfVectorizer(
 )
 
 X_text = tfidf_vectorizer.fit_transform(data['cleaned_text'])
-
+print("tfidf being run", flush=True)
 X_features = hstack([
     X_text,
     np.array(data['num_words']).reshape(-1, 1).astype(np.float32),
     np.array(data['num_sentences']).reshape(-1, 1).astype(np.float32),
     np.array(data['sentiment']).reshape(-1, 1).astype(np.float32)
 ])
-
+print("Vectorizing done. Now combining features", flush=True)
 y = data['class']
 
 X_train, X_test, y_train, y_test = train_test_split(X_features, y, test_size=0.2, random_state=42, shuffle=True)
+print("Train test split", flush=True)
+rf_model = RandomForestClassifier(class_weight='balanced', random_state=42, n_jobs=-1)
+print("rf model created", flush=True)
+rf_model.fit(X_train, y_train, n_jobs=-1)
+print("rf model fitted", flush=True)
 
-rf_model = RandomForestClassifier(class_weight='balanced', random_state=42)
-rf_model.fit(X_train, y_train)
-
-xgb_model = xgb.XGBClassifier(scale_pos_weight=len(y_train) / sum(y_train == 0), random_state=42)
+xgb_model = xgb.XGBClassifier(scale_pos_weight=len(y_train) / sum(y_train == 0), random_state=42, n_jobs=-1)
 xgb_model.fit(X_train, y_train)
-
+print("xgb model created and fitted", flush=True)
 ensemble_model = VotingClassifier(
     estimators=[
         ('rf', rf_model),
         ('xgb', xgb_model)
     ],
-    voting='soft'
+    voting='soft',
+    n_jobs=-1
 )
 
-ensemble_model.fit(X_train, y_train)
-
+ensemble_model.fit(X_train, y_train,n_jobs=-1)
+print("ensemble model created and fitted", flush=True)
 skf = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
-rf_cv_scores = cross_val_score(rf_model, X_train, y_train, cv=skf, scoring='f1')
-xgb_cv_scores = cross_val_score(xgb_model, X_train, y_train, cv=skf, scoring='f1')
-ensemble_cv_scores = cross_val_score(ensemble_model, X_train, y_train, cv=skf, scoring='f1')
-
-print(f"Random Forest Average F1 Score: {np.mean(rf_cv_scores):.4f}")
-print(f"XGBoost Average F1 Score: {np.mean(xgb_cv_scores):.4f}")
-print(f"Ensemble Model Average F1 Score: {np.mean(ensemble_cv_scores):.4f}")
+rf_cv_scores = cross_val_score(rf_model, X_train, y_train, cv=skf, scoring='f1', n_jobs=-1)
+xgb_cv_scores = cross_val_score(xgb_model, X_train, y_train, cv=skf, scoring='f1', n_jobs=-1)
+ensemble_cv_scores = cross_val_score(ensemble_model, X_train, y_train, cv=skf, scoring='f1', n_jobs=-1)
+print("Cross val scores done", flush=True)
+print(f"Random Forest Average F1 Score: {np.mean(rf_cv_scores):.4f}", flush=True)
+print(f"XGBoost Average F1 Score: {np.mean(xgb_cv_scores):.4f}", flush=True)
+print(f"Ensemble Model Average F1 Score: {np.mean(ensemble_cv_scores):.4f}", flush=True)
 
 # ROC Curve for Ensemble Model
 y_proba_ensemble = ensemble_model.predict_proba(X_test)[:, 1]
