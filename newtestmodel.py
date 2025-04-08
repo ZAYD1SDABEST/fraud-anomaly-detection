@@ -60,7 +60,7 @@ X_train, X_test, y_train, y_test = train_test_split(X_features, y, test_size=0.2
 print("Train test split", flush=True)
 rf_model = RandomForestClassifier(class_weight='balanced', random_state=42, n_jobs=-1)
 print("rf model created", flush=True)
-rf_model.fit(X_train, y_train, n_jobs=-1)
+rf_model.fit(X_train, y_train)
 print("rf model fitted", flush=True)
 
 xgb_model = xgb.XGBClassifier(scale_pos_weight=len(y_train) / sum(y_train == 0), random_state=42, n_jobs=-1)
