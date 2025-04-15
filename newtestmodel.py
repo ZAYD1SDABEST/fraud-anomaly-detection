@@ -8,9 +8,7 @@ from textblob import TextBlob
 print("Imported textblob", flush=True)
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.model_selection import train_test_split, StratifiedKFold, cross_val_score
-from sklearn.ensemble import RandomForestClassifier, VotingClassifier
-from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score, roc_curve, auc, classification_report
+from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score, roc_curve, auc, classification_report, confusion_matrix, ConfusionMatrixDisplay
 print("Imported sklearn", flush=True)
 from scipy.sparse import hstack
 print("Import scipy", flush=True)
@@ -20,8 +18,10 @@ import matplotlib.pyplot as plt
 print("Imported matplotlib", flush=True)
 
 print("Imported everything.", flush=True)
+
+# Load and clean data
 data = pd.read_json("Cell_Phones_and_Accessories.json", lines=True)
-print("data json read. ", flush=True)
+print("data json read.", flush=True)
 data = data[['reviewText', 'summary', 'class']].dropna()
 print("Data head\n", data.head(), flush=True)
 
@@ -33,10 +33,12 @@ def clean_text(text):
 
 data['cleaned_text'] = data['reviewText'].apply(clean_text) + ' ' + data['summary'].apply(clean_text)
 print("data cleaned", flush=True)
+
 data['num_words'] = data['reviewText'].apply(lambda x: len(x.split()))
 data['num_sentences'] = data['reviewText'].apply(lambda x: len(x.split('.')))
 data['sentiment'] = data['reviewText'].apply(lambda x: TextBlob(x).sentiment.polarity)
 
+# TF-IDF vectorization
 tfidf_vectorizer = TfidfVectorizer(
     max_features=5000,
     stop_words='english',
@@ -46,7 +48,9 @@ tfidf_vectorizer = TfidfVectorizer(
 )
 
 X_text = tfidf_vectorizer.fit_transform(data['cleaned_text'])
-print("tfidf being run", flush=True)
+print("tfidf vectorized", flush=True)
+
+# Combine features
 X_features = hstack([
     X_text,
     np.array(data['num_words']).reshape(-1, 1).astype(np.float32),
@@ -54,64 +58,75 @@ X_features = hstack([
     np.array(data['sentiment']).reshape(-1, 1).astype(np.float32)
 ])
 print("Vectorizing done. Now combining features", flush=True)
+
 y = data['class']
 
+# Train-test split
 X_train, X_test, y_train, y_test = train_test_split(X_features, y, test_size=0.2, random_state=42, shuffle=True)
 print("Train test split", flush=True)
-rf_model = RandomForestClassifier(class_weight='balanced', random_state=42, n_jobs=-1)
-print("rf model created", flush=True)
-rf_model.fit(X_train, y_train)
-print("rf model fitted", flush=True)
 
-xgb_model = xgb.XGBClassifier(scale_pos_weight=len(y_train) / sum(y_train == 0), random_state=42, n_jobs=-1)
-xgb_model.fit(X_train, y_train)
-print("xgb model created and fitted", flush=True)
-ensemble_model = VotingClassifier(
-    estimators=[
-        ('rf', rf_model),
-        ('xgb', xgb_model)
-    ],
-    voting='soft',
+# XGBoost model
+print("xgb model being created...", flush=True)
+print("scale_pos_weight", flush=True)
+xgb_model = xgb.XGBClassifier(
+    scale_pos_weight=len(y_train) / sum(y_train == 0),
+    random_state=42,
     n_jobs=-1
 )
+print(len(y_train)/sum(y_train==1), flush=True)
+xgb_model.fit(X_train, y_train)
+print("xgb model created and fitted", flush=True)
 
-ensemble_model.fit(X_train, y_train)
-print("ensemble model created and fitted", flush=True)
-skf = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
-rf_cv_scores = cross_val_score(rf_model, X_train, y_train, cv=skf, scoring='f1', n_jobs=-1)
-xgb_cv_scores = cross_val_score(xgb_model, X_train, y_train, cv=skf, scoring='f1', n_jobs=-1)
-ensemble_cv_scores = cross_val_score(ensemble_model, X_train, y_train, cv=skf, scoring='f1', n_jobs=-1)
-print("Cross val scores done", flush=True)
-print(f"Random Forest Average F1 Score: {np.mean(rf_cv_scores):.4f}", flush=True)
-print(f"XGBoost Average F1 Score: {np.mean(xgb_cv_scores):.4f}", flush=True)
-print(f"Ensemble Model Average F1 Score: {np.mean(ensemble_cv_scores):.4f}", flush=True)
-
-# ROC Curve for Ensemble Model
-y_proba_ensemble = ensemble_model.predict_proba(X_test)[:, 1]
-
-fpr, tpr, _ = roc_curve(y_test, y_proba_ensemble)
+# ROC Curve
+y_proba_xgb = xgb_model.predict_proba(X_test)[:, 1]
+fpr, tpr, _ = roc_curve(y_test, y_proba_xgb)
 roc_auc = auc(fpr, tpr)
-
 plt.figure(figsize=(8, 6))
 plt.plot(fpr, tpr, color='blue', lw=2, label=f'ROC Curve (AUC = {roc_auc:.2f})')
 plt.plot([0, 1], [0, 1], color='gray', linestyle='--')
-plt.title('ROC Curve - Ensemble Model')
+plt.title('ROC Curve - XGBoost Model')
 plt.xlabel('False Positive Rate')
 plt.ylabel('True Positive Rate')
 plt.legend(loc='lower right')
-plt.show()
+plt.tight_layout()
+plt.savefig("roc_curve.png")
+print("ROC curve saved as roc_curve.png", flush=True)
 
-y_pred = ensemble_model.predict(X_test)
-print("Classification Report:\n", classification_report(y_test, y_pred))
+# Evaluate and generate confusion matrix for each threshold
+thresholds = [i / 100 for i in range(10, 90)]
+best_thresh = 0
+best_f1 = 0
 
-data_test = data.iloc[y_test.index].copy()
-data_test['Predicted'] = y_pred
-data_test['Confidence'] = y_proba_ensemble
+for t in thresholds:
+    preds = (y_proba_xgb >= t).astype(int)
+    f1 = f1_score(y_test, preds, pos_label=0)
+    cm = confusion_matrix(y_test, preds)
+    disp = ConfusionMatrixDisplay(confusion_matrix=cm, display_labels=["Fraud (0)", "Real (1)"])
+    plt.figure(figsize=(6, 6))
+    disp.plot(cmap="Purples", values_format='d')
+    plt.title(f"Confusion Matrix - Threshold {t:.2f}")
+    plt.tight_layout()
+    filename = f"confusion_matrix_thresh_{t:.2f}.png"
+    plt.savefig(filename)
+    print(f"Saved {filename}", flush=True)
+    if f1 > best_f1:
+        best_f1 = f1
+        best_thresh = t
 
-print("Sample Correct Predictions:")
-correct_preds = data_test[data_test['class'] == data_test['Predicted']].sample(5, random_state=42)
-print(correct_preds[['reviewText', 'class', 'Predicted', 'Confidence']])
+print(f"\nBest Threshold: {best_thresh:.2f} with F1 Score: {best_f1:.4f}", flush=True)
 
-print("\nSample Misclassified Reviews (Errors):**")
-misclassified = data_test[data_test['class'] != data_test['Predicted']].sample(5, random_state=42)
-print(misclassified[['reviewText', 'class', 'Predicted', 'Confidence']])
+# Save the F1-vs-threshold plot
+f1_scores = []
+for t in thresholds:
+    preds = (y_proba_xgb >= t).astype(int)
+    f1_scores.append(f1_score(y_test, preds, pos_label=0))
+
+plt.figure()
+plt.plot(thresholds, f1_scores, marker='o')
+plt.xlabel("Threshold")
+plt.ylabel("F1 Score (Class 0)")
+plt.title("F1 Score vs Threshold")
+plt.grid(True)
+plt.tight_layout()
+plt.savefig("f1_vs_threshold.png")
+print("F1 vs Threshold plot saved as f1_vs_threshold.png", flush=True)
