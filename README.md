@@ -1,15 +1,14 @@
-This is the reviews portion of our project, where the reviews of products are determined to be fraud or not. We test different models to see which model we should implement. For the dataset, Amazon Product Review ( Spam and Non Spam) kaggle dataset by Naveed Husain, which the entire dataset was moved to here, and is located in thedirectory called archive. This program needs to be ran on High Performance computing, which we used this school's.
+This is the images portion of the project, where we train on matching the images and the titles of the products together. This can only be run on a high performance computing system, in which we used the school's.
 
-To run this program, please first create this virtual environment using the command "python3 -m venv "$HOME/venvs/review-fraud-env"", and then start it using this command "source "$HOME/venvs/review-fraud-env/bin/activate"". The python version that we are using is 3.9.18. All of the libraries need to be installed by running the command "pip install -r requirements.txt". 
+To down load the dataset, please go to this link https://amazon-berkeley-objects.s3.amazonaws.com/index.html
+To start this, please create the virtual environment using the command "python3 -m venv "$HOME/venvs/abo-py310"", then start it using "source "$HOME/venvs/abo-py310/bin/activate"". Once activating this, make sure the python version is 3.10.18.
 
-After activating the virtual environment, please enter "sbatch ReviewModelEvaluator.sh". This will run our program, which is the ReviewModelEvaluator.py. It cleans and preprocesses the text using the TF-IDF, and uses equal amounts of fraud and not fraud reviews. 
+Plese install all of the requirements by running "pip install -r requirements.txt".
 
-The outputs will be shown using the command "tail -f ReviewsModelEvaluator.out", where ReviewsModelEvaluator.out shows the outputs of the program being run. To see any of the errors, enter the command "tail -f ReviewsModelEvaluator.err", where all the errors will keep on listing. If the file is empty, it indicates that there are no errors. There will be warning s in regards to model evaluations, which you can ignore.
+Training and testing all occurs when you enter the command "sbatch finalized_CLIP_trainer_evaluator.sh". To view the output, please run the command "tail -f finalized_CLIP_trainer_evaluator_output.txt", and to view the error log, please enter the command "tail -f finalized_CLIP_trainer_evaluator_error.txt".
 
-The models that we evaluate are xgboost, random forest classifier, and linear regression, alll with no oversampling technique, SMOTE, and Random Oversampler. This will immediately output models as a pt file for each of them with no oversampling technique, SMOTE, and Random Oversampler.
+This will take a very long time for training, potentially days, so this is why I suggest to use the HPC. 
 
-We then export the best model out of this hpc and into our backend, where it will be used for live evaluation of product reviews.
+The models will be saved under the directory run_2k, where the best model best.pt will be stored. This program will generate a pt for each epoch, and save the best epoch as best.pt, but for submission purposes, I will only keep best.pt here.
 
-Citing the dataset:
-Naveed Hussain, Hamid Turab Mirza, Ibrar Hussain, Faiza Iqbal, and Imran Memon, “Spam Review Detection using the Linguistic and Spammer Behavioral Methods,” IEEE Access (2020), United States, pp: 53801-53816, Vol: 8, Standard: 2169-3536.
-
+The dataset that we use is the https://amazon-berkeley-objects.s3.amazonaws.com/index.html, you do not need to download it. It is already here.

@@ -1,0 +1,31 @@
+Using python: /home/017309357/venvs/abo-py310/bin/python
+Python 3.10.8
+[INFO] BASE_DIR : 
+[INFO] RUN_ROOT : run_2k
+ CFG(listings_dir='abo/listings/metadata', images_root='/fs/atipa/home/017309357/CLIPModel/abo/images/original', out_dir='run_2k', index_csv='run_2k/abo_index.csv', splits_csv='run_2k/abo_splits.csv', img_size=224, max_text_len=128, num_workers=8, min_title_words=1, lowercase=True, remove_sku_like=False, dedupe_pairs=False, categories_subset='', english_only=False, text_backbone='char_ngram_hash', text_vocab_size=50000, text_dim=512, proj_dim=512, proj_hidden=1024, temperature_init=0.07, tau_min=0.05, tau_max=0.08, freeze_tau=False, tau_freeze_epochs=0, batch_size=16, accum_steps=8, epochs=40, lr_head=0.0001, lr_backbone=5e-05, weight_decay=0.05, warmup_steps=75, warmup_auto=True, cosine_decay=True, amp=True, seed=42, ckpt_every=1, clip_grad=1.0, grad_ckpt=True, log_every=50, use_ema=False, ema_decay=0.999, use_llrd=False, llrd_decay=0.8, k_list=(1, 5, 10), limit_eval=0, cap_train=60000, cap_val=1000, cap_test=1000, cap_by_item=False, l2norm_before_cls=True, tta_crops=0, topk=0, cm_top_classes=60, crop_mode='center_zoom', crop_scale=0.65)
+images.csv rows=398212 exists_under_root=398212
+shard 1/16 listings_0.json.gz -> seen=9,222 matched=44,229 rows=44,229
+shard 2/16 listings_1.json.gz -> seen=9,226 matched=44,126 rows=44,126
+shard 3/16 listings_2.json.gz -> seen=9,221 matched=44,505 rows=44,505
+shard 4/16 listings_3.json.gz -> seen=9,222 matched=44,482 rows=44,482
+shard 5/16 listings_4.json.gz -> seen=9,222 matched=44,544 rows=44,544
+shard 6/16 listings_5.json.gz -> seen=9,219 matched=44,453 rows=44,453
+shard 7/16 listings_6.json.gz -> seen=9,216 matched=44,492 rows=44,492
+shard 8/16 listings_7.json.gz -> seen=9,222 matched=44,457 rows=44,457
+shard 9/16 listings_8.json.gz -> seen=9,219 matched=44,286 rows=44,286
+shard 10/16 listings_9.json.gz -> seen=9,221 matched=44,562 rows=44,562
+shard 11/16 listings_a.json.gz -> seen=9,217 matched=44,279 rows=44,279
+shard 12/16 listings_b.json.gz -> seen=9,228 matched=44,327 rows=44,327
+shard 13/16 listings_c.json.gz -> seen=9,222 matched=44,451 rows=44,451
+shard 14/16 listings_d.json.gz -> seen=9,225 matched=44,607 rows=44,607
+shard 15/16 listings_e.json.gz -> seen=9,220 matched=44,690 rows=44,690
+shard 16/16 listings_f.json.gz -> seen=9,214 matched=44,163 rows=44,163
+wrote 710,653 rows → run_2k/abo_index.csv
+FINAL SUMMARY: seen=147,536 with_main≈147,536 matched≈710,653 kept_rows=710,653
+splits wrote run_2k/abo_splits.csv (train/val/test by item_id)
+Using class balanced sampler over 478 product_type classes.
+[E1/40] it 50/3750 loss 2.9623 tau 0.070 lrs [2.00e-08, 2.00e-08, 4.00e-08] scaler=32768.0
+[E1/40] it 100/3750 loss 2.9756 tau 0.070 lrs [4.00e-08, 4.00e-08, 8.00e-08] scaler=32768.0
+[E1/40] it 150/3750 loss 2.9721 tau 0.070 lrs [6.00e-08, 6.00e-08, 1.20e-07] scaler=32768.0
+[E1/40] it 200/3750 loss 2.9667 tau 0.070 lrs [8.33e-08, 8.33e-08, 1.67e-07] scaler=32768.0
+[E1/40] it 250/3750 loss 2.9656 tau 0.070 lrs [1.03e-07, 1.03e-07, 2.07e-07] scaler=32768.0
