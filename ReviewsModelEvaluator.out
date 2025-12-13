@@ -1,0 +1,82 @@
+Using Rev directory: /home/017309357/ReviewsOnlySeniorProject
+Current dir: /home/017309357/ReviewsOnlySeniorProject
+Data root (relative): archive
+Starting fraud review experiments
+Loaded   200000 rows from archive/Sports_and_Outdoors/Sports_and_Outdoors.json
+Loaded    99939 rows from archive/part.json/part.json
+Loaded   200000 rows from archive/Clothing_Shoes_and_Jewelry/Clothing_Shoes_and_Jewelry.json
+Loaded   200000 rows from archive/Cell_Phones_and_Accessories/Cell_Phones_and_Accessories.json
+Loaded        0 rows from archive/separate.json/separate.json
+Loaded   200000 rows from archive/Electronics/Electronics.json
+Loaded   200000 rows from archive/Toys_and_Games/Toys_and_Games.json
+Loaded   200000 rows from archive/Home_and_Kitchen/Home_and_Kitchen.json
+Finished loading. Files read: 8, total rows: 1299939
+
+Kept 1200000 usable rows after filtering.
+Before balance: real=258228, fake=941772
+After balance: real=100000, fake=100000
+Total used for modeling: 200000
+
+Fitting TF-IDF vectorizer...
+Saved TF-IDF vectorizer to new_tfidf_vectorizer.pt
+
+TFIDF: class distribution 
+Train: [80000 80000]
+Test : [20000 20000]
+
+Training: TFIDF + XGBoost + none
+TFIDF + XGBoost + none Acc: 0.8651, Macro F1: 0.8651
+              precision    recall  f1-score   support
+
+           0     0.8631    0.8678    0.8655     20000
+           1     0.8671    0.8624    0.8647     20000
+
+    accuracy                         0.8651     40000
+   macro avg     0.8651    0.8651    0.8651     40000
+weighted avg     0.8651    0.8651    0.8651     40000
+
+Generating confusion matrix and ROC curve for TFIDF + XGBoost + none...
+Saved confusion matrix to cm_TFIDF_XGBoost_none.png
+Saved ROC curve to roc_TFIDF_XGBoost_none.png
+Saved model to new_TFIDF_XGBoost_none.pt
+
+Training: TFIDF + RandomForest + none
+TFIDF + RandomForest + none Acc: 0.8648, Macro F1: 0.8647
+              precision    recall  f1-score   support
+
+           0     0.8461    0.8917    0.8683     20000
+           1     0.8855    0.8378    0.8610     20000
+
+    accuracy                         0.8648     40000
+   macro avg     0.8658    0.8648    0.8647     40000
+weighted avg     0.8658    0.8648    0.8647     40000
+
+Saved model to new_TFIDF_RandomForest_none.pt
+
+Training: TFIDF + LogisticRegression + none
+TFIDF + LogisticRegression + none Acc: 0.8370, Macro F1: 0.8370
+              precision    recall  f1-score   support
+
+           0     0.8368    0.8375    0.8371     20000
+           1     0.8373    0.8367    0.8370     20000
+
+    accuracy                         0.8370     40000
+   macro avg     0.8371    0.8371    0.8370     40000
+weighted avg     0.8371    0.8370    0.8370     40000
+
+Saved model to new_TFIDF_LogisticRegression_none.pt
+
+Training: TFIDF + XGBoost + SMOTE
+TFIDF + XGBoost + SMOTE Acc: 0.8651, Macro F1: 0.8651
+              precision    recall  f1-score   support
+
+           0     0.8631    0.8678    0.8655     20000
+           1     0.8671    0.8624    0.8647     20000
+
+    accuracy                         0.8651     40000
+   macro avg     0.8651    0.8651    0.8651     40000
+weighted avg     0.8651    0.8651    0.8651     40000
+
+Saved model to new_TFIDF_XGBoost_SMOTE.pt
+
+Training: TFIDF + RandomForest + SMOTE

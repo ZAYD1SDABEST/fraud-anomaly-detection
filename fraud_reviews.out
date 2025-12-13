@@ -1,0 +1,112 @@
+Activating virtual environment...
+Using Rev directory: /home/017309357/ReviewsOnlySeniorProject
+Current dir: /home/017309357/ReviewsOnlySeniorProject
+Data root (relative): archive
+Starting fraud review experiments...
+Loaded   200000 rows from archive/Sports_and_Outdoors/Sports_and_Outdoors.json
+Loaded    99939 rows from archive/part.json/part.json
+Loaded   200000 rows from archive/Clothing_Shoes_and_Jewelry/Clothing_Shoes_and_Jewelry.json
+Loaded   200000 rows from archive/Cell_Phones_and_Accessories/Cell_Phones_and_Accessories.json
+Loaded        0 rows from archive/separate.json/separate.json
+Loaded   200000 rows from archive/Electronics/Electronics.json
+Loaded   200000 rows from archive/Toys_and_Games/Toys_and_Games.json
+Loaded   200000 rows from archive/Home_and_Kitchen/Home_and_Kitchen.json
+Finished loading. Files read: 8, total rows: 1299939
+
+Kept 1200000 usable rows after filtering.
+
+Fitting TF-IDF vectorizer...
+Saved TF-IDF vectorizer to tfidf_vectorizer.pt
+
+=== TFIDF: class distribution ===
+Train: [206582 753418]
+Test : [ 51646 188354]
+
+Training: TFIDF + XGBoost + none
+TFIDF + XGBoost + none --> Acc: 0.8994, Macro F1: 0.8355
+              precision    recall  f1-score   support
+
+           0     0.8550    0.6415    0.7330     51646
+           1     0.9080    0.9702    0.9381    188354
+
+    accuracy                         0.8994    240000
+   macro avg     0.8815    0.8058    0.8355    240000
+weighted avg     0.8966    0.8994    0.8939    240000
+
+Saved model to TFIDF_XGBoost_none.pt
+
+Training: TFIDF + RandomForest + none
+TFIDF + RandomForest + none --> Acc: 0.8877, Macro F1: 0.7992
+              precision    recall  f1-score   support
+
+           0     0.9256    0.5200    0.6659     51646
+           1     0.8825    0.9885    0.9325    188354
+
+    accuracy                         0.8877    240000
+   macro avg     0.9041    0.7543    0.7992    240000
+weighted avg     0.8918    0.8877    0.8752    240000
+
+Saved model to TFIDF_RandomForest_none.pt
+
+Training: TFIDF + XGBoost + SMOTE
+TFIDF + XGBoost + SMOTE --> Acc: 0.8862, Macro F1: 0.8269
+              precision    recall  f1-score   support
+
+           0     0.7540    0.6991    0.7255     51646
+           1     0.9191    0.9375    0.9282    188354
+
+    accuracy                         0.8862    240000
+   macro avg     0.8366    0.8183    0.8269    240000
+weighted avg     0.8836    0.8862    0.8846    240000
+
+Saved model to TFIDF_XGBoost_SMOTE.pt
+
+Training: TFIDF + RandomForest + SMOTE
+TFIDF + RandomForest + SMOTE --> Acc: 0.8831, Macro F1: 0.8186
+              precision    recall  f1-score   support
+
+           0     0.7611    0.6660    0.7104     51646
+           1     0.9115    0.9427    0.9268    188354
+
+    accuracy                         0.8831    240000
+   macro avg     0.8363    0.8043    0.8186    240000
+weighted avg     0.8791    0.8831    0.8802    240000
+
+Saved model to TFIDF_RandomForest_SMOTE.pt
+
+Training: TFIDF + XGBoost + RandomOverSampler
+TFIDF + XGBoost + RandomOverSampler --> Acc: 0.8678, Macro F1: 0.8251
+              precision    recall  f1-score   support
+
+           0     0.6426    0.8688    0.7388     51646
+           1     0.9602    0.8675    0.9115    188354
+
+    accuracy                         0.8678    240000
+   macro avg     0.8014    0.8682    0.8251    240000
+weighted avg     0.8918    0.8678    0.8743    240000
+
+Saved model to TFIDF_XGBoost_RandomOverSampler.pt
+
+Training: TFIDF + RandomForest + RandomOverSampler
+TFIDF + RandomForest + RandomOverSampler --> Acc: 0.9084, Macro F1: 0.8542
+              precision    recall  f1-score   support
+
+           0     0.8523    0.6946    0.7654     51646
+           1     0.9203    0.9670    0.9431    188354
+
+    accuracy                         0.9084    240000
+   macro avg     0.8863    0.8308    0.8542    240000
+weighted avg     0.9057    0.9084    0.9048    240000
+
+Saved model to TFIDF_RandomForest_RandomOverSampler.pt
+
+Saved BEST overall model to BEST_TFIDF_RandomForest_RandomOverSampler.pt (model=RandomForest, sampler=RandomOverSampler, Macro F1=0.8542)
+
+================ SUMMARY (sorted by macro F1) ================
+TFIDF | RandomForest | RandomOverSampler | Acc: 0.9084 | Macro F1: 0.8542 | file: TFIDF_RandomForest_RandomOverSampler.pt
+TFIDF | XGBoost      | none             | Acc: 0.8994 | Macro F1: 0.8355 | file: TFIDF_XGBoost_none.pt
+TFIDF | XGBoost      | SMOTE            | Acc: 0.8862 | Macro F1: 0.8269 | file: TFIDF_XGBoost_SMOTE.pt
+TFIDF | XGBoost      | RandomOverSampler | Acc: 0.8678 | Macro F1: 0.8251 | file: TFIDF_XGBoost_RandomOverSampler.pt
+TFIDF | RandomForest | SMOTE            | Acc: 0.8831 | Macro F1: 0.8186 | file: TFIDF_RandomForest_SMOTE.pt
+TFIDF | RandomForest | none             | Acc: 0.8877 | Macro F1: 0.7992 | file: TFIDF_RandomForest_none.pt
+Job finished.
